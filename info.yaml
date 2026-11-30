@@ -3,11 +3,11 @@ project:
   title:        "VGG16 Systolic MAC Array (4-bit, weight-stationary)"
   author:       "mmzarif"
   discord:      ""
-  description:  "ASIC port of our ECE 284 8x8 systolic accelerator: 8x3 weight-stationary INT4 MAC array with zero-gating PEs, skewed inputs and an accumulate/shift-add/ReLU SFU"
+  description:  "ASIC port of our ECE 284 8x8 systolic accelerator: 4x4 weight-stationary INT4 MAC array with zero-gating PEs, skewed inputs and an accumulate/shift-add/ReLU SFU"
   language:     "Verilog"
   clock_hz:     50000000
 
-  # 8x3 array is ~46k um^2 of SKY130 cells -> about 61% of a 2x2 slot (tight)
+  # 4x4 array: 8x3 hit 100% placement utilization in 2x2, so 4x4 it is
   tiles: "2x2"
 
   top_module:  "tt_um_zarif_systolic"

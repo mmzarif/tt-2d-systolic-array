@@ -5,11 +5,10 @@ design is an 8x8 weight-stationary systolic array that computes one 4-bit
 quantized VGG16 layer (features[27], 8 -> 8 channels, 3x3, pad 1) bit-exactly. This chip
 keeps the same datapath at a smaller scale:
 
-- **8x3 array of PEs** (`mac_tile.v`). PE(r,c) stores the weight W[c][r]. Activations move
+- **4x4 array of PEs** (`mac_tile.v`). PE(r,c) stores the weight W[c][r]. Activations move
   east and partial sums move south. Each PE outputs `c_q + a_q * b_q`, a 4-bit (unsigned or
   signed) activation times a 4-bit signed weight. Psum widths grow down the column
-  (8 bits in the top row, 11 bits at the bottom). All 8 input channels of features[27] fit
-  in one pass, so each column produces the same 8-term dot product as on the FPGA.
+  (8 bits in the top row, 10 bits at the bottom).
 - **Weight load by "first word sticks"**: while the `load` bit is set, each PE keeps the
   first valid word it sees and forwards the rest east. The first word of a new load carries
   `clr`. That bit travels through the array with the data and re-arms each PE it passes,
@@ -63,7 +62,7 @@ after STEP number `s + ROWS + c`. Push bubbles (`valid=0`) to drain.
 From `test/`, run `make`. The cocotb test drives the command bus and checks every
 accumulator after every step against a bit-exact Python model. Tests cover streaming
 matrix-vector products, back-to-back weight reloads, the full 8->8 channel 3x3 conv
-layer with ReLU (3 output channels per pass on the 8x3 array, with one pruned kernel position), and the Part 2
+layer with ReLU (tiled onto the 4x4 array as 2x2 blocks, with one pruned kernel position), and the Part 2
 hi/lo + delta flow. `make ROWS=8 COLS=8 ZERO_GATE=0` simulates other array sizes.
 
 On the board: drive `uio[2:0]` and `uio[7:3]` and `ui_in` from the RP2040, pulse the

@@ -24,7 +24,7 @@ This folder is a complete Tiny Tapeout repository, built from the official
 
 | FPGA (corelet + core) | Tiny Tapeout |
 |---|---|
-| 8x8 PEs | 8x3 PEs by default: all 8 input channels, 3 output channels per pass (the `ROWS`/`COLS` parameters still build 8x8) |
+| 8x8 PEs | 4x4 PEs by default (the `ROWS`/`COLS` parameters still build 8x8) |
 | xmem / pmem / ymem SRAMs | removed. The host stores data, as `core_tb.v` already did |
 | L0: 8 x 64-deep FIFOs with skewed reads | 8-bit vector buffer plus a triangle of skew registers |
 | OFIFO: 8 x 64-deep FIFOs that absorb column skew | SFU op travels along the bottom row, so each column updates at its own skewed time |
@@ -33,9 +33,8 @@ This folder is a complete Tiny Tapeout repository, built from the official
 | 16-bit psums | 8 to 10-bit psums (growing down the column); 16-bit accumulator in the SFU |
 | SFU reads pmem to accumulate kernel passes | SFU accumulates consecutive passes (LOAD, then ADD...; ReLU on the last) |
 
-The 8x8 weight tile of features[27] runs as 3 column blocks (3 + 3 + 2 output channels).
-Each column still computes the full 8-input-channel dot product, and the SFU sums the 9
-kernel positions. The testbench runs the full
+The 8x8 weight tile of features[27] runs as 2x2 blocks of 4x4. The SFU sums the 2
+input-channel blocks along with the 9 kernel positions. The testbench runs the full
 8->8-channel layer this way and matches an independent integer conv+ReLU on all 128
 outputs.
 
@@ -50,33 +49,34 @@ reliably below about 60-65%.
 |---|---|---|---|---|---|---|---|
 | **8x8 (FPGA size)** | 112,000 um^2 | 1,706 | 148% ✗ | 98% ✗ | 73% (risky) | **48% ✓** | 36% ✓ |
 | 8x4 | 59,000 | 954 | 78% ✗ | 51% ✓ | 38% | | |
-| **8x3 (default)** | **45,900** | **766** | **61% (tight)** | 40% | | | |
+| 8x3 | 45,900 | 766 | 61% (failed: 100.4% in LibreLane) | 40% | | | |
 | 6x4 | 44,600 | | 59% (tight) | | | | |
 | 8x2 | 32,800 | 578 | 43% ✓ | | | | |
-| 4x4 (fallback) | 30,400 | 458 | 40% ✓ | | | | |
+| **4x4 (default)** | **30,400** | **458** | **40%** | | | | |
 
 Tile die sizes used: 1x1 = 161 x 111.52 um, 2x2 = 334.88 x 225.76 um, 4x2 = 682.64 x 225.76 um,
 6x2 = 1030.4 x 225.76 um, 8x2 = 1378.16 x 225.76 um.
 
 - The full 8x8 array needs about **12 tiles (6x2)** to be safe. 8 tiles (4x2) might just
   close.
-- With **4 tiles (2x2)**, this repo uses 8x3, which is tight (about 61% before place and
-  route). If the GDS action fails on placement or routing, the fallback is 4x4 (about 40%):
-  set `ROWS = 4` and `COLS = 4` in `src/project.v`.
+- These yosys numbers underestimate the real flow by about 1.5x: 8x3 (46k here) hit
+  100.4% placement utilization in LibreLane's 2x2 core. So use about 1.5x these areas when
+  sizing.
+- With **4 tiles (2x2)**, this repo uses the 4x4 array.
 - Zero-gating costs about 1% area here (8x8: 112.0k vs 110.4k um^2 without it).
 
 ## Running the tests
 
 ```
 cd test
-make                                  # 8x3, zero-gating on (the taped-out config)
-make ROWS=4 COLS=4                    # the 4x4 fallback
+make                                  # 4x4, zero-gating on (the taped-out config)
+make ROWS=8 COLS=3                    # 8x3 (does not fit 2x2)
 make ROWS=8 COLS=8                    # the FPGA-sized array
 make ROWS=8 COLS=2 ZERO_GATE=0
 ```
 
-Results: all 4 tests pass for 8x3, 4x4, 8x8 and 8x2 without zero-gating. A yosys gate-level
-netlist of the 8x3 also passes the same tests. `verilator --lint-only -Wall` is clean
+Results: all 4 tests pass for 4x4, 8x3, 8x8 and 8x2 without zero-gating. A yosys gate-level
+netlist of the 4x4 also passes the same tests. `verilator --lint-only -Wall` is clean
 apart from the DECLFILENAME warning, which the template's own `project.v` also triggers.
 
 ## Submitting

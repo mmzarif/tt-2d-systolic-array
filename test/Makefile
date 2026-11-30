@@ -16,8 +16,8 @@ VERILOG_SOURCES += $(addprefix $(SRC_DIR)/,$(PROJECT_SOURCES))
 
 # optional array-size sweep, e.g. `make ROWS=8 COLS=8 ZERO_GATE=0`
 ifneq ($(ROWS)$(COLS)$(ZERO_GATE),)
-ROWS ?= 8
-COLS ?= 3
+ROWS ?= 4
+COLS ?= 4
 ZERO_GATE ?= 1
 COMPILE_ARGS += -DARRAY_ROWS=$(ROWS) -DARRAY_COLS=$(COLS) -DARRAY_ZG=$(ZERO_GATE)
 SIM_BUILD = sim_build/rtl_$(ROWS)x$(COLS)_zg$(ZERO_GATE)
