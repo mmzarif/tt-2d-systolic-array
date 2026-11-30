@@ -1,0 +1,54 @@
+# Tiny Tapeout project information
+project:
+  title:        "VGG16 Systolic MAC Array (4-bit, weight-stationary)"
+  author:       "mmzarif"
+  discord:      ""
+  description:  "ASIC port of our ECE 284 8x8 systolic accelerator: 8x3 weight-stationary INT4 MAC array with zero-gating PEs, skewed inputs and an accumulate/shift-add/ReLU SFU"
+  language:     "Verilog"
+  clock_hz:     50000000
+
+  # 8x3 array is ~46k um^2 of SKY130 cells -> about 61% of a 2x2 slot (tight)
+  tiles: "2x2"
+
+  top_module:  "tt_um_zarif_systolic"
+
+  source_files:
+    - "project.v"
+    - "mac_array.v"
+    - "mac_tile.v"
+    - "sfu.v"
+
+# The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
+pinout:
+  # Inputs
+  ui[0]: "data[0] / valid"
+  ui[1]: "data[1] / load"
+  ui[2]: "data[2] / signed"
+  ui[3]: "data[3] / sfu_op[0]"
+  ui[4]: "data[4] / sfu_op[1]"
+  ui[5]: "data[5] / relu"
+  ui[6]: "data[6] / clr"
+  ui[7]: "data[7]"
+
+  # Outputs
+  uo[0]: "rd_data[0]"
+  uo[1]: "rd_data[1]"
+  uo[2]: "rd_data[2]"
+  uo[3]: "rd_data[3]"
+  uo[4]: "rd_data[4]"
+  uo[5]: "rd_data[5]"
+  uo[6]: "rd_data[6]"
+  uo[7]: "rd_data[7]"
+
+  # Bidirectional pins (all used as inputs)
+  uio[0]: "opcode[0]"
+  uio[1]: "opcode[1]"
+  uio[2]: "opcode[2]"
+  uio[3]: "arg[0]"
+  uio[4]: "arg[1]"
+  uio[5]: "arg[2]"
+  uio[6]: "arg[3]"
+  uio[7]: "arg[4]"
+
+# Do not change!
+yaml_version: 6
