@@ -1,7 +1,7 @@
 # Tiny Tapeout project information
 project:
-  title:        "VGG16 Systolic MAC Array (4-bit, weight-stationary)"
-  author:       "mmzarif"
+  title:        "VGG16 2D Systolic Array (4-bit, weight-stationary)"
+  author:       "Mustahsin Zarif"
   discord:      ""
   description:  "ASIC port of our ECE 284 8x8 systolic accelerator: 4x4 weight-stationary INT4 MAC array with zero-gating PEs, skewed inputs and an accumulate/shift-add/ReLU SFU"
   language:     "Verilog"
