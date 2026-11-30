@@ -8,7 +8,7 @@ project:
   clock_hz:     50000000
 
   # 4x4 array: 8x3 hit 100% placement utilization in 2x2, so 4x4 it is
-  tiles: "2x2"
+  tiles: "3x2"
 
   top_module:  "tt_um_zarif_systolic"
 

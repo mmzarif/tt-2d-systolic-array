@@ -26,7 +26,7 @@
 `default_nettype none
 
 module tt_um_zarif_systolic #(
-    parameter ROWS      = 4,    // input channels per pass  (8 on the FPGA)
+    parameter ROWS      = 8,    // input channels per pass  (8 on the FPGA)
     parameter COLS      = 4,    // output channels per pass (8 on the FPGA)
     parameter ZERO_GATE = 1
 ) (
